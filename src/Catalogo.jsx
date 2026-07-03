@@ -282,12 +282,13 @@ export default function CatalogoEPlayer() {
     }, 300);
   };
 
+  // Regra de inatividade alterada estritamente para 2 segundos (2000ms)
   const resetControlsTimeout = () => {
     setShowControls(true);
     if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
     controlsTimeoutRef.current = setTimeout(() => {
       if (isPlaying) setShowControls(false);
-    }, 3000);
+    }, 2000);
   };
 
   const togglePlay = () => {
@@ -524,7 +525,7 @@ export default function CatalogoEPlayer() {
 
       {/* FILEIRAS DE CONTEÚDO */}
       {categoria === "inicio" && !marcaFiltro && chunksContinuar.map((grupo, i) => (
-        <FileiraDeConteudo key={`cont-row-${i}`} titulo="Continuar Assistindo" group={grupo} prefix="cont" idx={i} onSelect={setSelectedContent} scrollRef={handleScrollRef} />
+        <FileiraDeConteudo key={`cont-row-${i}`} titulo="Continuar Assistindo" grupo={grupo} prefix="cont" idx={i} onSelect={setSelectedContent} scrollRef={handleScrollRef} />
       ))}
       {(categoria === "inicio" || categoria === "filme") && chunksFilmes.map((grupo, i) => (
         <FileiraDeConteudo key={`filme-row-${i}`} titulo={marcaFiltro ? `Filmes de: ${marcaFiltro.toUpperCase()}` : "Filmes Populares"} grupo={grupo} prefix="filme" idx={i} onSelect={setSelectedContent} scrollRef={handleScrollRef} />
@@ -609,7 +610,7 @@ export default function CatalogoEPlayer() {
                               {ep.description && <div style={{ fontSize: 11, color: "#999", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ep.description}</div>}
                             </div>
                           </div>
-                      ))
+                        ))
                     )}
                   </div>
                 </div>
@@ -620,12 +621,14 @@ export default function CatalogoEPlayer() {
         </div>
       )}
 
-      {/* PLAYER DE VÍDEO */}
+      {/* PLAYER DE VÍDEO (ADICIONADO TAMBÉM O ONCLICK E ONTUCHSTART PARA RESETAR SE CLICAR NA TELA) */}
       {playerOpen && (
         <div 
           ref={playerContainerRef} 
           style={{ ...styles.playerFullscreen, cursor: showControls ? "default" : "none" }}
           onMouseMove={resetControlsTimeout}
+          onClick={resetControlsTimeout}
+          onTouchStart={resetControlsTimeout}
         >
           <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 1 }} onClick={togglePlay} />
           
@@ -649,34 +652,38 @@ export default function CatalogoEPlayer() {
             <div>
               <div style={{ display: "flex", alignItems: "center", gap: 15, marginBottom: 15 }}>
                 <span style={{ fontSize: 13 }}>{formatTime(currentTime)}</span>
-                <input type="range" min="0" max={duration || 0} value={currentTime} onChange={e => { if (videoRef.current) videoRef.current.currentTime = parseFloat(e.target.value); }} style={{ flex: 1, accentColor: "#ff0000", height: 4, cursor: "pointer" }} />
+                <input 
+                  type="range" 
+                  min="0" 
+                  max={duration || 0} 
+                  value={currentTime} 
+                  onChange={(e) => { if (videoRef.current) videoRef.current.currentTime = Number(e.target.value); resetControlsTimeout(); }}
+                  style={{ flex: 1, accentColor: "#ff0000", cursor: "pointer" }}
+                />
                 <span style={{ fontSize: 13 }}>{formatTime(duration)}</span>
               </div>
 
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
-                  <button onClick={togglePlay} style={{ background: "none", border: "none", color: "#fff", fontSize: 22, cursor: "pointer" }}>{isPlaying ? "⏸" : "▶"}</button>
-                  <button onClick={() => skipTime(-5)} style={{ background: "none", border: "none", color: "#fff", fontSize: 16, cursor: "pointer", display: "flex", alignItems: "center" }}>
-                    <span style={{ marginRight: 4 }}>⟲</span> 5s
-                  </button>
-                  <button onClick={() => skipTime(5)} style={{ background: "none", border: "none", color: "#fff", fontSize: 16, cursor: "pointer", display: "flex", alignItems: "center" }}>
-                    5s <span style={{ marginLeft: 4 }}>⟳</span>
-                  </button>
+                <div style={{ display: "flex", gap: 24, alignItems: "center" }}>
+                  <button onClick={() => skipTime(-10)} style={{ background: "none", border: "none", color: "#fff", cursor: "pointer", fontSize: 18 }}>↩ 10s</button>
+                  <button onClick={togglePlay} style={{ background: "none", border: "none", color: "#fff", cursor: "pointer", fontSize: 24 }}>{isPlaying ? "⏸" : "▶"}</button>
+                  <button onClick={() => skipTime(10)} style={{ background: "none", border: "none", color: "#fff", cursor: "pointer", fontSize: 18 }}>10s ↪</button>
                 </div>
-
+                
                 <div style={{ display: "flex", gap: 20, alignItems: "center", position: "relative" }}>
-                  <button onClick={() => setQualityMenuOpen(!qualityMenuOpen)} style={{ background: "rgba(255,255,255,0.1)", border: "none", color: "#fff", padding: "5px 10px", borderRadius: 4, cursor: "pointer", fontSize: 12, fontWeight: "bold" }}>{quality}</button>
+                  <button onClick={() => setQualityMenuOpen(!qualityMenuOpen)} style={{ background: "none", border: "none", color: "#fff", cursor: "pointer", fontSize: 14, fontWeight: "bold" }}>⚙️ {quality}</button>
                   {qualityMenuOpen && (
-                    <div style={{ position: "absolute", bottom: 45, right: 40, background: "#141414", borderRadius: 6, padding: 5, border: "1px solid rgba(255,255,255,0.15)", display: "flex", flexDirection: "column", gap: 4 }}>
-                      {["1080p", "720p", "4K"].map(q => (
-                        <button key={q} onClick={() => { setQuality(q); setQualityMenuOpen(false); }} style={{ background: quality === q ? "rgba(255,255,255,0.15)" : "none", border: "none", color: "#fff", padding: "6px 16px", cursor: "pointer", borderRadius: 4, textAlign: "left", fontSize: 12 }}>{q}</button>
+                    <div style={{ position: "absolute", bottom: "100%", right: 0, background: "#111622", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "6px 0", display: "flex", flexDirection: "column", minWidth: 100, marginBottom: 10 }}>
+                      {["1080p", "720p", "Auto"].map((q) => (
+                        <button key={q} onClick={() => { setQuality(q); setQualityMenuOpen(false); resetControlsTimeout(); }} style={{ background: "none", border: "none", color: quality === q ? "#ff0000" : "#fff", padding: "8px 16px", cursor: "pointer", textAlign: "left", fontSize: 13, fontWeight: quality === q ? "bold" : "normal" }}>{q}</button>
                       ))}
                     </div>
                   )}
-                  <button onClick={toggleFullscreen} style={{ background: "none", border: "none", color: "#fff", fontSize: 18, cursor: "pointer" }}>⛶</button>
+                  <button onClick={toggleFullscreen} style={{ background: "none", border: "none", color: "#fff", cursor: "pointer", fontSize: 18 }}>⛶</button>
                 </div>
               </div>
             </div>
+
           </div>
         </div>
       )}
