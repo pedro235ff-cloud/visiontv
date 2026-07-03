@@ -225,7 +225,6 @@ export default function CatalogoEPlayer() {
 
       let epParaDarPlay = null;
       let tempoSalvo = 0;
-
       let ultimoEpAssistido = null;
 
       listaEps.forEach(ep => {
@@ -437,9 +436,8 @@ export default function CatalogoEPlayer() {
     heroOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, background: "linear-gradient(to top, #070c14, transparent 70%), linear-gradient(to right, rgba(7,12,20,0.8), transparent)" },
     heroContent: { position: "relative", zIndex: 2, maxWidth: 600 },
     
-    modalOverlay: { position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.85)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2000, overflowY: "auto", padding: "40px 0" },
-    modalCard: { width: "100%", maxWidth: 650, background: "#111622", position: "relative", borderRadius: "12px", overflow: "hidden", boxShadow: "0 20px 50px rgba(0,0,0,0.5)" },
-    modalInfo: { padding: "25px", textAlign: "left" },
+    modalOverlay: { position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.9)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2000, overflowY: "auto", padding: "20px" },
+    modalCard: { width: "100%", maxWidth: 800, background: "#111622", position: "relative", borderRadius: "14px", overflow: "hidden", boxShadow: "0 20px 60px rgba(0,0,0,0.7)", display: "flex", flexDirection: "row", flexWrap: "wrap" },
 
     playerFullscreen: { position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "#000", zIndex: 9999, display: "flex", flexDirection: "column" },
     videoOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, background: "linear-gradient(to top, rgba(0,0,0,0.85), transparent 30%, transparent 70%, rgba(0,0,0,0.75))", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 40, transition: "opacity 0.3s ease" },
@@ -526,7 +524,7 @@ export default function CatalogoEPlayer() {
 
       {/* FILEIRAS DE CONTEÚDO */}
       {categoria === "inicio" && !marcaFiltro && chunksContinuar.map((grupo, i) => (
-        <FileiraDeConteudo key={`cont-row-${i}`} titulo="Continuar Assistindo" grupo={grupo} prefix="cont" idx={i} onSelect={setSelectedContent} scrollRef={handleScrollRef} />
+        <FileiraDeConteudo key={`cont-row-${i}`} titulo="Continuar Assistindo" group={grupo} prefix="cont" idx={i} onSelect={setSelectedContent} scrollRef={handleScrollRef} />
       ))}
       {(categoria === "inicio" || categoria === "filme") && chunksFilmes.map((grupo, i) => (
         <FileiraDeConteudo key={`filme-row-${i}`} titulo={marcaFiltro ? `Filmes de: ${marcaFiltro.toUpperCase()}` : "Filmes Populares"} grupo={grupo} prefix="filme" idx={i} onSelect={setSelectedContent} scrollRef={handleScrollRef} />
@@ -538,45 +536,52 @@ export default function CatalogoEPlayer() {
         <FileiraDeConteudo key={`canal-row-${i}`} titulo="Canais Ao Vivo" grupo={grupo} prefix="canal" idx={i} onSelect={setSelectedContent} scrollRef={handleScrollRef} />
       ))}
 
-      {/* MODAL ESTILO NETFLIX */}
+      {/* MODAL COM THUMBNAIL GRANDE (PÔSTER EM PÉ) */}
       {selectedContent && (
         <div style={styles.modalOverlay} onClick={() => { setSelectedContent(null); setVerEpisodios(false); }}>
           <div style={styles.modalCard} onClick={e => e.stopPropagation()}>
-            <button onClick={() => { setSelectedContent(null); setVerEpisodios(false); }} style={{ position: "absolute", top: 15, right: 15, background: "rgba(0,0,0,0.7)", border: "none", color: "#fff", fontSize: 16, width: 36, height: 36, borderRadius: "50%", cursor: "pointer", zIndex: 10 }}>✕</button>
             
-            <div style={{ position: "relative", height: "300px", backgroundImage: `url(${selectedContent.banner || selectedContent.thumbnail})`, backgroundSize: "cover", backgroundPosition: "center" }}>
-              <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, background: "linear-gradient(to top, #111622, transparent)" }}></div>
-              <div style={{ position: "absolute", bottom: 20, left: 25, right: 25 }}>
-                <h2 style={{ fontSize: 28, margin: "0 0 10px 0", fontWeight: 700, textShadow: "2px 2px 8px rgba(0,0,0,0.9)" }}>{selectedContent.title}</h2>
-              </div>
+            {/* BOTÃO FECHAR */}
+            <button onClick={() => { setSelectedContent(null); setVerEpisodios(false); }} style={{ position: "absolute", top: 15, right: 15, background: "rgba(0,0,0,0.7)", border: "none", color: "#fff", fontSize: 16, width: 36, height: 36, borderRadius: "50%", cursor: "pointer", zIndex: 100 }}>✕</button>
+            
+            {/* ESQUERDA: THUMBNAIL GRANDE EM PÉ */}
+            <div style={{ flex: "1 1 280px", maxWidth: "320px", height: "460px", background: "#000" }}>
+              <img 
+                src={selectedContent.thumbnail || "https://via.placeholder.com/400x600?text=Sem+Capa"} 
+                style={{ width: "100%", height: "100%", objectFit: "cover" }} 
+                alt="" 
+              />
             </div>
 
-            <div style={styles.modalInfo}>
+            {/* DIREITA: DETALHES E CONTEÚDO */}
+            <div style={{ flex: "1 1 360px", padding: "30px", display: "flex", flexDirection: "column", justifyContent: "flex-start", minHeight: "460px", boxSizing: "border-box" }}>
+              <h2 style={{ fontSize: 32, margin: "0 0 15px 0", fontWeight: 800, color: "#fff" }}>{selectedContent.title}</h2>
+              
               {selectedContent.description && (
-                <p style={{ color: "#aaa", fontSize: 14, lineHeight: "1.6", marginTop: 0, marginBottom: 20 }}>{selectedContent.description}</p>
+                <p style={{ color: "#aaa", fontSize: 14, lineHeight: "1.6", marginTop: 0, marginBottom: 25 }}>{selectedContent.description}</p>
               )}
               
-              <div style={{ display: "flex", gap: 12, marginBottom: verEpisodios ? 25 : 10 }}>
-                <button onClick={() => handleWatch(selectedContent)} style={{ background: "#ff0000", color: "#fff", border: "none", padding: "14px 28px", borderRadius: 6, fontWeight: "bold", cursor: "pointer", fontSize: 15, flex: 1, display: "flex", justifyContent: "center", alignItems: "center", boxShadow: "0 4px 10px rgba(255,0,0,0.3)" }}>
+              <div style={{ display: "flex", gap: 12, marginBottom: 20, width: "100%" }}>
+                <button onClick={() => handleWatch(selectedContent)} style={{ background: "#ff0000", color: "#fff", border: "none", padding: "14px 24px", borderRadius: 6, fontWeight: "bold", cursor: "pointer", fontSize: 14, flex: 1, display: "flex", justifyContent: "center", alignItems: "center", boxShadow: "0 4px 10px rgba(255,0,0,0.3)" }}>
                   ▶ ASSISTIR AGORA
                 </button>
                 
                 {selectedContent.type === "serie" && (
-                  <button onClick={handleBotaoEpisodios} style={{ background: verEpisodios ? "#fff" : "rgba(255,255,255,0.1)", color: verEpisodios ? "#000" : "#fff", border: "1px solid rgba(255,255,255,0.2)", padding: "14px 28px", borderRadius: 6, fontWeight: "bold", cursor: "pointer", fontSize: 15, flex: 1, display: "flex", justifyContent: "center", alignItems: "center" }}>
+                  <button onClick={handleBotaoEpisodios} style={{ background: verEpisodios ? "#fff" : "rgba(255,255,255,0.1)", color: verEpisodios ? "#000" : "#fff", border: "1px solid rgba(255,255,255,0.2)", padding: "14px 24px", borderRadius: 6, fontWeight: "bold", cursor: "pointer", fontSize: 14, flex: 1, display: "flex", justifyContent: "center", alignItems: "center" }}>
                     {verEpisodios ? "✕ FECHAR EPISÓDIOS" : "🗂 VER EPISÓDIOS"}
                   </button>
                 )}
               </div>
 
-              {/* LISTA DE EPISÓDIOS */}
+              {/* AREA EXPANSÍVEL DE EPISÓDIOS DENTRO DO PAINEL DA DIREITA */}
               {selectedContent.type === "serie" && verEpisodios && (
-                <div style={{ marginTop: 20, borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: 20 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-                    <h3 style={{ margin: 0, fontSize: 18, fontWeight: "bold" }}>Episódios</h3>
+                <div style={{ marginTop: 10, borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: 15, width: "100%", maxHeight: "240px", overflowY: "auto" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 15 }}>
+                    <h3 style={{ margin: 0, fontSize: 16, fontWeight: "bold" }}>Episódios</h3>
                     <select 
                       value={temporadaSelecionada} 
                       onChange={(e) => setTemporadaSelecionada(Number(e.target.value))}
-                      style={{ background: "#1a2233", color: "#fff", border: "1px solid rgba(255,255,255,0.2)", padding: "6px 12px", borderRadius: 4, outline: "none", cursor: "pointer" }}
+                      style={{ background: "#1a2233", color: "#fff", border: "1px solid rgba(255,255,255,0.2)", padding: "4px 8px", borderRadius: 4, outline: "none", cursor: "pointer", fontSize: 12 }}
                     >
                       <option value={1}>Temporada 1</option>
                       <option value={2}>Temporada 2</option>
@@ -585,9 +590,9 @@ export default function CatalogoEPlayer() {
                     </select>
                   </div>
 
-                  <div style={{ display: "flex", flexDirection: "column", gap: 15 }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                     {episodiosReais.length === 0 ? (
-                      <div style={{ color: "#777", fontSize: 14, textAlign: "center", padding: "20px 0" }}>Nenhum episódio cadastrado para esta temporada ainda.</div>
+                      <div style={{ color: "#777", fontSize: 13, textAlign: "center", padding: "10px 0" }}>Nenhum episódio cadastrado.</div>
                     ) : (
                       episodiosReais
                         .filter(ep => ep.temporada === temporadaSelecionada)
@@ -596,17 +601,12 @@ export default function CatalogoEPlayer() {
                             key={`ep-item-${ep.id}`} 
                             className="item-episodio" 
                             onClick={() => dispararPlayer(`ep-${ep.id}`, `${selectedContent.title} - T${ep.temporada}:E${ep.numero} (${ep.title})`, ep.video_url || ep.url || ep.video)}
-                            style={{ display: "flex", gap: 15, padding: 10, borderRadius: 6, cursor: "pointer", transition: "background 0.2s" }}
+                            style={{ display: "flex", gap: 10, padding: 6, borderRadius: 6, cursor: "pointer", transition: "background 0.2s", alignItems: "center" }}
                           >
-                            <div style={{ fontSize: 18, fontWeight: "bold", color: "#555", width: 25, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                              {ep.numero}
-                            </div>
-                            <img src={ep.thumbnail || selectedContent.thumbnail} style={{ width: 130, height: 75, objectFit: "cover", borderRadius: 4, background: "#222" }} alt="" />
-                            <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center" }}>
-                              <div style={{ fontWeight: "bold", fontSize: 14, color: "#fff", marginBottom: 4 }}>{ep.title}</div>
-                              {ep.description && (
-                                <div style={{ fontSize: 12, color: "#999", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{ep.description}</div>
-                              )}
+                            <div style={{ fontSize: 14, fontWeight: "bold", color: "#555", width: 20, textAlign: "center" }}>{ep.numero}</div>
+                            <div style={{ flex: 1 }}>
+                              <div style={{ fontWeight: "bold", fontSize: 13, color: "#fff" }}>{ep.title}</div>
+                              {ep.description && <div style={{ fontSize: 11, color: "#999", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ep.description}</div>}
                             </div>
                           </div>
                       ))
@@ -614,6 +614,7 @@ export default function CatalogoEPlayer() {
                   </div>
                 </div>
               )}
+
             </div>
           </div>
         </div>
