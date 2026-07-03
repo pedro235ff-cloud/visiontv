@@ -1,0 +1,76 @@
+const express = require("express");
+const cors = require("cors");
+const multer = require("multer");
+const { S3Client, PutObjectCommand } = require("@aws-sdk/client-s3");
+const path = require("path");
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+// Configuração do Multer para salvar temporariamente em memória antes do R2
+const storage = multer.memoryStorage();
+const upload = multer({ storage: storage });
+
+// Configuração do Cloudflare R2
+const s3 = new S3Client({
+  region: "auto",
+  endpoint: "https://SEU_ACCOUNT_ID.r2.cloudflarestorage.com", // Substitua pelo seu Endpoint do R2
+  credentials: {
+    accessKeyId: "SUA_ACCESS_KEY_ID", // Substitua pela sua Access Key
+    secretAccessKey: "SUA_SECRET_ACCESS_KEY", // Substitua pela sua Secret Key
+  },
+});
+
+const BUCKET_NAME = "SEU_BUCKET_NAME"; // Substitua pelo nome do seu Bucket
+const PUBLIC_URL = "https://SUA_URL_PUBLICA_DO_R2.com"; // Substitua pela URL pública (ex: domínios customizados ou r2.dev)
+
+// Rota de Upload para o Cloudflare R2
+app.post("/upload", upload.single("file"), async (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ success: false, error: "Nenhum arquivo enviado." });
+  }
+
+  const fileName = `${Date.now()}-${path.basename(req.file.originalname)}`;
+
+  try {
+    const command = new PutObjectCommand({
+      Bucket: BUCKET_NAME,
+      Key: fileName,
+      Body: req.file.buffer,
+      ContentType: req.file.mimetype,
+    });
+
+    await s3.send(command);
+
+    const fileUrl = `${PUBLIC_URL}/${fileName}`;
+    return res.json({ success: true, url: fileUrl });
+  } catch (error) {
+    console.error("Erro ao enviar para o R2:", error);
+    return res.status(500).json({ success: false, error: "Erro interno no servidor ao fazer upload." });
+  }
+});
+
+// ==========================================
+// ROTA PROXY NOVA: Resolve o problema do CORS dos Canais
+// ==========================================
+app.get("/api/canais", async (req, res) => {
+  try {
+    const response = await fetch("https://superflixapi.lifestyle/lista?category=canais&format=json");
+    
+    if (!response.ok) {
+      throw new Error(`Erro na API externa: ${response.status}`);
+    }
+
+    const data = await response.json();
+    res.json(data);
+  } catch (error) {
+    console.error("Erro ao buscar canais da API Superflix:", error);
+    res.status(500).json({ error: "Erro ao carregar canais do provedor externo." });
+  }
+});
+
+const PORT = 3001;
+app.listen(PORT, () => {
+  console.log(`🚀 Servidor rodando perfeitamente na porta ${PORT}`);
+});

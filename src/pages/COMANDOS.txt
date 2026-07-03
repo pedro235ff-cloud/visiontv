@@ -1,0 +1,8 @@
+COMANDOS 
+
+cd C:\Users\pedro\visiontv
+npm.cmd run dev
+NOTEPAD src\supabaseClient.js
+NOTEPAD src\pages\Catalogo.jsx/
+NOTEPAD src\App.jsx
+npm.cmd install

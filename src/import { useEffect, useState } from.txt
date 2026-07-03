@@ -1,0 +1,52 @@
+import express from "express";
+import multer from "multer";
+import cors from "cors";
+import AWS from "aws-sdk";
+
+const app = express();
+app.use(cors());
+
+const upload = multer({ storage: multer.memoryStorage() });
+
+// 🔐 R2 CONFIG
+const s3 = new AWS.S3({
+  endpoint: "https://b9816d4b7234225650ddaf59a664fa6e.r2.cloudflarestorage.com",
+  accessKeyId: "SUA_ACCESS_KEY",
+  secretAccessKey: "SUA_SECRET_KEY",
+  region: "auto",
+  signatureVersion: "v4",
+});
+
+const BUCKET = "visiontv";
+
+// 📤 UPLOAD ROUTE
+app.post("/upload", upload.single("file"), async (req, res) => {
+  try {
+    const file = req.file;
+
+    if (!file) {
+      return res.status(400).json({ error: "Nenhum arquivo enviado" });
+    }
+
+    const key = Date.now() + "-" + file.originalname;
+
+    await s3.putObject({
+      Bucket: BUCKET,
+      Key: key,
+      Body: file.buffer,
+      ContentType: file.mimetype,
+    }).promise();
+
+    const url = `https://pub-03471df71cf84cc099e7d8e39937b868.r2.dev/${key}`;
+
+    res.json({ url });
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 🚀 START SERVER
+app.listen(3001, () => {
+  console.log("R2 server rodando na porta 3001");
+});

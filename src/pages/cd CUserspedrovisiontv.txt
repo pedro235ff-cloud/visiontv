@@ -1,0 +1,2 @@
+cd C:\Users\pedro\visiontv
+ npm.cmd run dev

@@ -1,0 +1,418 @@
+import { useEffect, useState, useRef } from "react";
+import supabase from "./supabaseClient";
+
+export default function Catalogo() {
+  const [conteudos, setConteudos] = useState([]);
+  const [selected, setSelected] = useState(null);
+  const [playing, setPlaying] = useState(false);
+  const [search, setSearch] = useState("");
+  const [recent, setRecent] = useState([]);
+  const [myList, setMyList] = useState([]);
+  const [tab, setTab] = useState("inicio");
+
+  const rowRefs = useRef({});
+
+  useEffect(() => {
+    async function load() {
+      const { data } = await supabase.from("contents").select("*");
+      setConteudos(Array.isArray(data) ? data : []);
+    }
+    load();
+
+    const savedRecent = JSON.parse(localStorage.getItem("recent") || "[]");
+    setRecent(savedRecent);
+
+    const savedList = JSON.parse(localStorage.getItem("myList") || "[]");
+    setMyList(savedList);
+  }, []);
+
+  const safe = Array.isArray(conteudos) ? conteudos : [];
+  const termo = search.toLowerCase();
+
+  const filmes = safe.filter(
+    (i) =>
+      i?.type === "filme" &&
+      (!termo || (i?.title || "").toLowerCase().includes(termo))
+  );
+
+  const series = safe.filter(
+    (i) =>
+      i?.type === "serie" &&
+      (!termo || (i?.title || "").toLowerCase().includes(termo))
+  );
+
+  const canais = safe.filter(
+    (i) =>
+      i?.type === "canal" &&
+      (!termo || (i?.title || "").toLowerCase().includes(termo))
+  );
+
+  const destaque = filmes[0];
+
+  const chunkArray = (arr, size = 25) => {
+    const chunks = [];
+    for (let i = 0; i < arr.length; i += size) {
+      chunks.push(arr.slice(i, i + size));
+    }
+    return chunks;
+  };
+
+  const scroll = (key, dir) => {
+    const el = rowRefs.current[key];
+    if (!el) return;
+
+    el.scrollBy({
+      left: dir === "left" ? -600 : 600,
+      behavior: "smooth",
+    });
+  };
+
+  const saveProgress = (id, time) => {
+    const progress = JSON.parse(localStorage.getItem("progress") || "{}");
+    progress[id] = time;
+    localStorage.setItem("progress", JSON.stringify(progress));
+  };
+
+  const getProgress = (id) => {
+    const progress = JSON.parse(localStorage.getItem("progress") || "{}");
+    return progress[id] || 0;
+  };
+
+  const abrir = (item) => {
+    setSelected(item);
+    setPlaying(false);
+
+    const updated = [
+      item,
+      ...recent.filter((i) => i.id !== item.id),
+    ].slice(0, 20);
+
+    setRecent(updated);
+    localStorage.setItem("recent", JSON.stringify(updated));
+  };
+
+  const fechar = () => {
+    setSelected(null);
+    setPlaying(false);
+  };
+
+  const toggleMyList = (item) => {
+    let updated;
+
+    if (myList.find((i) => i.id === item.id)) {
+      updated = myList.filter((i) => i.id !== item.id);
+    } else {
+      updated = [...myList, item];
+    }
+
+    setMyList(updated);
+    localStorage.setItem("myList", JSON.stringify(updated));
+  };
+
+  const styles = {
+    page: {
+      background: "#141414",
+      minHeight: "100vh",
+      color: "#fff",
+      fontFamily: "Arial",
+    },
+
+    nav: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      padding: "10px 40px",
+      position: "sticky",
+      top: 0,
+      background: "rgba(0,0,0,0.9)",
+      zIndex: 100,
+    },
+
+    logo: { fontSize: 26, fontWeight: "bold" },
+
+    search: {
+      background: "#111",
+      border: "1px solid #333",
+      color: "#fff",
+      padding: 8,
+      borderRadius: 4,
+    },
+
+    hero: { height: "65vh", position: "relative" },
+
+    heroImg: {
+      width: "100%",
+      height: "100%",
+      objectFit: "cover",
+      filter: "brightness(0.4)",
+    },
+
+    heroInfo: {
+      position: "absolute",
+      bottom: 60,
+      left: 50,
+      maxWidth: "40%",
+    },
+
+    heroTitle: { fontSize: 48, fontWeight: "bold" },
+
+    btn: {
+      background: "white",
+      color: "black",
+      padding: "10px 18px",
+      border: "none",
+      marginTop: 10,
+      marginRight: 10,
+      cursor: "pointer",
+      borderRadius: 4,
+      fontWeight: "bold",
+    },
+
+    btnRed: {
+      background: "red",
+      color: "#fff",
+    },
+
+    rowTitle: {
+      padding: "20px 40px 10px",
+      fontSize: 18,
+      fontWeight: "bold",
+    },
+
+    rowWrapper: {
+      position: "relative",
+      padding: "0 40px",
+      marginBottom: 20,
+    },
+
+    row: {
+      display: "flex",
+      gap: 10,
+      overflowX: "auto",
+      scrollbarWidth: "none",
+    },
+
+    card: {
+      minWidth: 160,
+      cursor: "pointer",
+    },
+
+    img: {
+      width: "100%",
+      height: 220,
+      objectFit: "cover",
+      borderRadius: 4,
+    },
+
+    arrow: {
+      position: "absolute",
+      top: 0,
+      bottom: 0,
+      width: 40,
+      background: "rgba(0,0,0,0.6)",
+      border: "none",
+      color: "#fff",
+      fontSize: 30,
+      cursor: "pointer",
+      zIndex: 10,
+    },
+
+    left: { left: 0 },
+    right: { right: 0 },
+
+    overlay: {
+      position: "fixed",
+      inset: 0,
+      background: "rgba(0,0,0,0.95)",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      zIndex: 999,
+    },
+  };
+
+  const Row = ({ title, data, rowKey }) => (
+    <>
+      <div style={styles.rowTitle}>{title}</div>
+
+      <div style={styles.rowWrapper}>
+        <button style={{ ...styles.arrow, ...styles.left }} onClick={() => scroll(rowKey, "left")}>
+          ‹
+        </button>
+
+        <div ref={(el) => (rowRefs.current[rowKey] = el)} style={styles.row}>
+          {data.map((i) => (
+            <div key={i.id} style={styles.card} onClick={() => abrir(i)}>
+              <img src={i.thumbnail} style={styles.img} />
+            </div>
+          ))}
+        </div>
+
+        <button style={{ ...styles.arrow, ...styles.right }} onClick={() => scroll(rowKey, "right")}>
+          ›
+        </button>
+      </div>
+    </>
+  );
+
+  const renderFilmes = chunkArray(filmes, 25);
+  const renderSeries = chunkArray(series, 25);
+  const renderCanais = chunkArray(canais, 25);
+
+  return (
+    <div style={styles.page}>
+
+      {/* NAV */}
+      <div style={styles.nav}>
+        <div style={styles.logo}>
+          <span style={{ color: "#fff" }}>VISION </span>
+          <span style={{ color: "red" }}>TV</span>
+        </div>
+
+        <div style={{ display: "flex", gap: 15 }}>
+          <span onClick={() => setTab("inicio")}>Início</span>
+          <span onClick={() => setTab("filmes")}>Filmes</span>
+          <span onClick={() => setTab("series")}>Séries</span>
+          <span onClick={() => setTab("canais")}>Canais</span>
+          <span onClick={() => setTab("lista")}>Minha Lista</span>
+        </div>
+
+        <input
+          style={styles.search}
+          placeholder="Buscar..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
+      {/* HERO */}
+      {destaque && tab === "inicio" && (
+        <div style={styles.hero}>
+          <img src={destaque.thumbnail} style={styles.heroImg} />
+
+          <div style={styles.heroInfo}>
+            <div style={styles.heroTitle}>{destaque.title}</div>
+
+            <button style={styles.btn} onClick={() => abrir(destaque)}>
+              ▶ Assistir
+            </button>
+
+            <button style={{ ...styles.btn, ...styles.btnRed }}>
+              + Lista
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* INICIO */}
+      {tab === "inicio" && (
+        <>
+          {recent.length > 0 && (
+            <Row title="Continue Assistindo" data={recent} rowKey="recent" />
+          )}
+
+          {renderFilmes.map((grupo, index) => (
+            <Row
+              key={index}
+              title={index === 0 ? "Filmes" : `Filmes ${index + 1}`}
+              data={grupo}
+              rowKey={`filmes-${index}`}
+            />
+          ))}
+        </>
+      )}
+
+      {/* FILMES */}
+      {tab === "filmes" &&
+        renderFilmes.map((grupo, index) => (
+          <Row
+            key={index}
+            title={index === 0 ? "Filmes" : `Filmes ${index + 1}`}
+            data={grupo}
+            rowKey={`filmes-${index}`}
+          />
+        ))}
+
+      {/* SERIES */}
+      {tab === "series" &&
+        renderSeries.map((grupo, index) => (
+          <Row
+            key={index}
+            title={index === 0 ? "Séries" : `Séries ${index + 1}`}
+            data={grupo}
+            rowKey={`series-${index}`}
+          />
+        ))}
+
+      {/* CANAIS */}
+      {tab === "canais" &&
+        renderCanais.map((grupo, index) => (
+          <Row
+            key={index}
+            title={index === 0 ? "Canais" : `Canais ${index + 1}`}
+            data={grupo}
+            rowKey={`canais-${index}`}
+          />
+        ))}
+
+      {/* MINHA LISTA */}
+      {tab === "lista" && (
+        <Row title="Minha Lista" data={myList} rowKey="mylist" />
+      )}
+
+      {/* PLAYER / NETFLIX SCREEN */}
+      {selected && (
+        <div style={styles.overlay} onClick={fechar}>
+          <div onClick={(e) => e.stopPropagation()} style={{ width: "80%", maxWidth: 1000 }}>
+
+            <img
+              src={selected.thumbnail}
+              style={{ width: "100%", borderRadius: 10, maxHeight: 400, objectFit: "cover" }}
+            />
+
+            <div style={{ marginTop: 15 }}>
+              <button style={styles.btn} onClick={() => setPlaying(true)}>
+                ▶ Assistir
+              </button>
+
+              <button
+                style={{ ...styles.btn, marginLeft: 10 }}
+                onClick={() => toggleMyList(selected)}
+              >
+                + Minha Lista
+              </button>
+
+              <button
+                style={{ ...styles.btn, ...styles.btnRed }}
+                onClick={fechar}
+              >
+                Fechar
+              </button>
+            </div>
+
+            {playing && (
+              <video
+                src={selected.url}
+                controls
+                autoPlay
+                style={{ width: "100%", marginTop: 20, borderRadius: 10 }}
+                ref={(el) => {
+                  if (!el) return;
+
+                  const start = getProgress(selected.id);
+                  if (start > 0) el.currentTime = start;
+
+                  el.ontimeupdate = () => {
+                    saveProgress(selected.id, el.currentTime);
+                  };
+                }}
+              />
+            )}
+
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}
