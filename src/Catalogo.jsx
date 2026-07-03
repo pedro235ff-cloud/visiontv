@@ -7,11 +7,11 @@ const FileiraDeConteudo = memo(({ titulo, grupo, prefix, idx, onSelect, scrollRe
 
   return (
     <div style={{ position: "relative", padding: "0 40px", margin: "35px 0" }}>
-      <h2 style={{ fontSize: 20, fontWeight: "700", marginBottom: 10, color: "#fff", paddingLeft: 5 }}>{titulo}</h2>
+      <h2 style={{ fontSize: 22, fontWeight: "700", marginBottom: 12, color: "#fff", paddingLeft: 5, letterSpacing: "-0.5px" }}>{titulo}</h2>
       
       <div style={{ position: "relative" }}>
         <button 
-          style={{ position: "absolute", top: 0, bottom: 0, width: 40, background: "rgba(7,12,20,0.85)", border: "none", color: "#fff", fontSize: 28, cursor: "pointer", zIndex: 10, display: "flex", alignItems: "center", justifyContent: "center", backdropFilter: "blur(4px)", left: -40 }} 
+          style={{ position: "absolute", top: 0, bottom: 0, width: 45, background: "rgba(7,12,20,0.85)", border: "none", color: "#fff", fontSize: 32, cursor: "pointer", zIndex: 10, display: "flex", alignItems: "center", justifyContent: "center", backdropFilter: "blur(8px)", left: -40, borderTopRightRadius: 8, borderBottomRightRadius: 8, transition: "background 0.2s" }} 
           onClick={() => scrollRef(rowKey, "left")}
         >
           ‹
@@ -19,18 +19,20 @@ const FileiraDeConteudo = memo(({ titulo, grupo, prefix, idx, onSelect, scrollRe
         
         <div 
           ref={(el) => scrollRef(rowKey, "set", el)} 
-          style={{ display: "flex", gap: 14, overflowX: "auto", padding: "10px 0", scrollbarWidth: "none" }}
+          style={{ display: "flex", gap: 16, overflowX: "auto", padding: "10px 0", scrollbarWidth: "none" }}
         >
           {grupo.map((item) => (
-            <div key={`${prefix}-${item?.id || item?.title}`} className="card-animado" style={{ minWidth: 160, maxWidth: 160, cursor: "pointer", transition: "transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)" }} onClick={() => onSelect(item)}>
-              <img src={item?.thumbnail || "https://via.placeholder.com/400x600?text=Sem+Capa"} style={{ width: "100%", height: 240, objectFit: "cover", borderRadius: "6px" }} alt="" />
-              <div style={{ fontSize: 13, marginTop: 7, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "#ccc" }}>{item?.title}</div>
+            <div key={`${prefix}-${item?.id || item?.title}`} className="card-animado" style={{ minWidth: 165, maxWidth: 165, cursor: "pointer", transition: "transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)" }} onClick={() => onSelect(item)}>
+              <div style={{ width: "100%", height: 245, borderRadius: "10px", overflow: "hidden", boxShadow: "0 4px 20px rgba(0,0,0,0.4)" }}>
+                <img src={item?.thumbnail || "https://via.placeholder.com/400x600?text=Sem+Capa"} style={{ width: "100%", height: "100%", objectFit: "cover" }} alt="" />
+              </div>
+              <div style={{ fontSize: 13, marginTop: 9, fontWeight: "500", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "#eee", paddingLeft: 2 }}>{item?.title}</div>
             </div>
           ))}
         </div>
 
         <button 
-          style={{ position: "absolute", top: 0, bottom: 0, width: 40, background: "rgba(7,12,20,0.85)", border: "none", color: "#fff", fontSize: 28, cursor: "pointer", zIndex: 10, display: "flex", alignItems: "center", justifyContent: "center", backdropFilter: "blur(4px)", right: -40 }} 
+          style={{ position: "absolute", top: 0, bottom: 0, width: 45, background: "rgba(7,12,20,0.85)", border: "none", color: "#fff", fontSize: 32, cursor: "pointer", zIndex: 10, display: "flex", alignItems: "center", justifyContent: "center", backdropFilter: "blur(8px)", right: -40, borderTopLeftRadius: 8, borderBottomLeftRadius: 8, transition: "background 0.2s" }} 
           onClick={() => scrollRef(rowKey, "right")}
         >
           ›
@@ -51,7 +53,7 @@ export default function CatalogoEPlayer() {
   const [selectedContent, setSelectedContent] = useState(null);
   const [activeMediaId, setActiveMediaId] = useState("");
   const [activeMediaTitle, setActiveMediaTitle] = useState("");
-  const [quality, setQuality] = useState("1080p");
+  const [quality, setQuality] = useState("1080p Cinema Premium");
   const [playerOpen, setPlayerOpen] = useState(false);
   const [currentVideoUrl, setCurrentVideoUrl] = useState("");
   const [showControls, setShowControls] = useState(true);
@@ -73,14 +75,29 @@ export default function CatalogoEPlayer() {
   const playerContainerRef = useRef(null);
   const controlsTimeoutRef = useRef(null);
 
+  const touchStartX = useRef(0);
+  const touchStartY = useRef(0);
+
   const marcas = [
     { id: "netflix", logoUrl: "https://i1.wp.com/pngimg.com/uploads/netflix/netflix_PNG33.png", label: "NETFLIX" },
     { id: "disney", logoUrl: "https://toppng.com/uploads/thumbnail/walt-disney-logo-png-free-11662026407hnxmxjqzvc.png", label: "Disney" },
     { id: "max", logoUrl: "https://www.citypng.com/public/uploads/small/11663461912geievrnd6xkm6osvpg59z4tgrjdvrddplm0yaoavnu5r3ebpst32tcoqjqtcj3xt0gilfvmnekvqxo6iotaglmvqcvcaakcwr3rc.png", label: "max" },
     { id: "marvel", logoUrl: "https://cdn.phototourl.com/free/2026-07-03-657f2744-9cb3-41f4-9f0c-a33679de3745.png", label: "MARVEL" },
     { id: "paramount", logoUrl: "https://cdn.phototourl.com/free/2026-07-03-b7e5a94d-fad6-44eb-9703-1a137e890190.png", label: "PARAMOUNT", customScale: { maxWidth: "100%", maxHeight: "95%" } },
-    { id: "universal", logoUrl: "https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/99b10265-2cee-496b-a680-4162f37ae360/dcn6ysl-53947cb3-b981-4ab6-ba01-caaa83923a48.png/v1/fill/w_1024,h_613,strp/universal_logo_white_by_jasonfrazier2_dcn6ysl-fullview.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NjEzIiwicGF0aCI6IlwvZlwvOTliMTAyNjUtMmNlZS00OTZiLWE2ODAtNDE2MmYzN2FlMzYwXC9kY242eXNsLTUzOTQ3Y2IzLWI5ODEtNGFiNi1iYTAxLWNhYWE4MzkyM2E0OC5wbmciLCJ3aWR0aCI6Ijw9MTAyNCJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl19._iCq1Gw_yvjYRRcj2N2YtqSjeIPhLckV99cgxEvf1hE", label: "UNIVERSAL", customScale: { maxWidth: "95%", maxHeight: "90%" } },
+    { id: "universal", logoUrl: "https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/99b10265-2cee-496b-a680-4162f37ae360/dcn6ysl-53947cb3-b981-4ab6-ba01-caaa83923a48.png/v1/fill/w_1024,h_613,strp/universal_logo_white_by_jasonfrazier2_dcn6ysl-fullview.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NjEzIiwicGF0aCI6IlwvZlwvOTliMTAyNjUtMmNlZS00OTZiLWE2ODAtNDE2MmYzN2FlMzYwXC9kY242eXNsLTUzOTQ3Y2IzLWE2ODAtY2FhYTgzOTIzYTQ4LnBuZyIsIndpZHRoIjoiPD0xMDI0In1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmltYWdlLm9wZXJhdGlvbnMiXX0._iCq1Gw_yvjYRRcj2N2YtqSjeIPhLckV99cgxEvf1hE", label: "UNIVERSAL", customScale: { maxWidth: "95%", maxHeight: "90%" } },
   ];
+
+  // Força o carregamento e inicia de onde parou assim que a URL muda
+  useEffect(() => {
+    if (videoRef.current && currentVideoUrl) {
+      videoRef.current.load();
+      const savedTime = localStorage.getItem(`progress-${activeMediaId}`);
+      if (savedTime) {
+        videoRef.current.currentTime = parseFloat(savedTime);
+      }
+      videoRef.current.play().catch(() => {});
+    }
+  }, [currentVideoUrl, activeMediaId]);
 
   async function carregarEpisodios(serieId) {
     const { data, error } = await supabase
@@ -101,15 +118,15 @@ export default function CatalogoEPlayer() {
     const { data: listaFilmes } = await supabase.from("filmes").select("*");
     const { data: listaSeries } = await supabase.from("series").select("*");
 
-    const filmesFormatados = Array.isArray(listaFilmes) 
+    const ActionFilmes = Array.isArray(listaFilmes) 
       ? listaFilmes.map(f => ({ ...f, type: f.type || "filme" })) 
       : [];
 
-    const seriesFormatadas = Array.isArray(listaSeries) 
+    const ActionSeries = Array.isArray(listaSeries) 
       ? listaSeries.map(s => ({ ...s, type: "serie" })) 
       : [];
 
-    setConteudos([...filmesFormatados, ...seriesFormatadas]);
+    setConteudos([...ActionFilmes, ...ActionSeries]);
   }
 
   useEffect(() => {
@@ -182,37 +199,31 @@ export default function CatalogoEPlayer() {
       } else {
         setUploadStatus("erro");
       }
-      resetUploadBadge();
+      setTimeout(() => { setUploadStatus(""); setPorcentagemUpload(0); }, 5000);
     });
 
     xhr.addEventListener("error", () => {
       setUploadStatus("erro");
-      resetUploadBadge();
+      setTimeout(() => { setUploadStatus(""); setPorcentagemUpload(0); }, 5000);
     });
-
-    const resetUploadBadge = () => {
-      setTimeout(() => {
-        setUploadStatus("");
-        setPorcentagemUpload(0);
-      }, 5000);
-    };
 
     try {
       xhr.open("POST", "http://localhost:3001/upload");
       xhr.send(formData);
     } catch (err) {
       setUploadStatus("erro");
-      resetUploadBadge();
     }
-    
     e.target.value = "";
   };
 
   const handleWatch = async (item) => {
     if (!item) return;
 
+    const midiaId = (item.id || item.title).toString();
+
     if (item.type !== "serie" && (item.video_url || item.url || item.video)) {
-      dispararPlayer((item.id || item.title).toString(), item.title || "Assistindo Agora", item.video_url || item.url || item.video);
+      const savedTime = parseFloat(localStorage.getItem(`progress-${midiaId}`) || "0");
+      dispararPlayer(midiaId, item.title || "Assistindo Agora", item.video_url || item.url || item.video, savedTime);
       return;
     }
 
@@ -241,9 +252,9 @@ export default function CatalogoEPlayer() {
         const duracaoSalva = parseFloat(localStorage.getItem(`duration-ep-${ultimoEpAssistido.id}`) || "0");
 
         if (duracaoSalva > 0 && (duracaoSalva - tempoSalvo < 30)) {
-          const indexAtual = listaEps.findIndex(e => e.id === ultimoEpAssistido.id);
-          if (indexAtual !== -1 && indexAtual + 1 < listaEps.length) {
-            epParaDarPlay = listaEps[indexAtual + 1];
+          const indexGrid = listaEps.findIndex(e => e.id === ultimoEpAssistido.id);
+          if (indexGrid !== -1 && indexGrid + 1 < listaEps.length) {
+            epParaDarPlay = listaEps[indexGrid + 1];
             tempoSalvo = 0;
           } else {
             epParaDarPlay = ultimoEpAssistido;
@@ -258,10 +269,9 @@ export default function CatalogoEPlayer() {
       }
 
       if (epParaDarPlay) {
+        const urlFinal = epParaDarPlay.video_url || epParaDarPlay.url || epParaDarPlay.video;
         const tituloCompleto = `${item.title} - T${epParaDarPlay.temporada}:E${epParaDarPlay.numero} (${epParaDarPlay.title})`;
-        const videoUrl = epParaDarPlay.video_url || epParaDarPlay.url || epParaDarPlay.video;
-        
-        dispararPlayer(`ep-${epParaDarPlay.id}`, tituloCompleto, videoUrl, tempoSalvo);
+        dispararPlayer(`ep-${epParaDarPlay.id}`, tituloCompleto, urlFinal, tempoSalvo);
       }
     }
   };
@@ -279,16 +289,15 @@ export default function CatalogoEPlayer() {
       if (videoRef.current && tempoInicial > 0) {
         videoRef.current.currentTime = tempoInicial;
       }
-    }, 300);
+    }, 400);
   };
 
-  // Regra de inatividade alterada estritamente para 2 segundos (2000ms)
   const resetControlsTimeout = () => {
     setShowControls(true);
     if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
     controlsTimeoutRef.current = setTimeout(() => {
       if (isPlaying) setShowControls(false);
-    }, 2000);
+    }, 3500); 
   };
 
   const togglePlay = () => {
@@ -331,8 +340,8 @@ export default function CatalogoEPlayer() {
 
   const toggleFullscreen = () => {
     if (!playerContainerRef.current) return;
-    if (!document.fullscreenElement) playerContainerRef.current.requestFullscreen();
-    else document.exitFullscreen();
+    if (!document.fullscreenElement) playerContainerRef.current.requestFullscreen().catch(() => {});
+    else document.exitFullscreen().catch(() => {});
   };
 
   const chunkArray = (arr, size = 17) => {
@@ -381,67 +390,117 @@ export default function CatalogoEPlayer() {
 
   const styles = {
     globalCss: `
-      html, body { margin: 0; padding: 0; background: #070c14 !important; overflow-x: hidden; scrollbar-width: none; }
+      html, body { margin: 0; padding: 0; background: #060913 !important; overflow-x: hidden; scrollbar-width: none; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
       div::-webkit-scrollbar { display: none !important; }
-      .card-animado:hover { transform: scale(1.08) !important; filter: brightness(1.15); z-index: 5; }
+      .card-animado:hover { transform: scale(1.06) !important; filter: brightness(1.1); z-index: 5; }
       
       .card-marca {
         flex: 1;
-        min-width: 130px;
-        height: 80px;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        border-radius: 12px;
+        min-width: 140px;
+        height: 85px;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 14px;
         display: flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        padding: 10px;
+        padding: 12px;
         box-sizing: border-box;
-        transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1), background 0.2s ease, border-color 0.2s ease;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
       }
       .card-marca img {
         max-width: 85%;
         max-height: 70%;
         object-fit: contain;
-        filter: brightness(0.85) grayscale(0.2);
-        transition: filter 0.2s ease;
+        filter: brightness(0.8) grayscale(0.3);
+        transition: all 0.3s ease;
       }
       .card-marca:hover {
-        transform: scale(1.05);
-        background: rgba(255, 255, 255, 0.08);
-        border-color: rgba(255, 255, 255, 0.25);
+        transform: translateY(-4px);
+        background: rgba(255, 255, 255, 0.07);
+        border-color: rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.4);
       }
       .card-marca:hover img {
         filter: brightness(1) grayscale(0);
       }
       .card-marca-active {
-        background: rgba(255, 255, 255, 0.12) !important;
-        border-color: #ff0000 !important;
+        background: rgba(255, 255, 255, 0.1) !important;
+        border-color: #ff0055 !important;
+        box-shadow: 0 0 20px rgba(255, 0, 85, 0.2);
       }
       .card-marca-active img {
         filter: brightness(1) grayscale(0) !important;
       }
       .item-episodio:hover {
-        background: rgba(255,255,255,0.05);
+        background: rgba(255,255,255,0.06);
+      }
+      
+      .player-slider {
+        -webkit-appearance: none;
+        width: 100%;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 4px;
+        outline: none;
+        transition: all 0.2s ease;
+      }
+      .player-slider:hover {
+        height: 8px;
+        background: rgba(255, 255, 255, 0.3);
+      }
+      .player-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #ff0055;
+        cursor: pointer;
+        box-shadow: 0 0 10px rgba(255,0,85,0.5);
+        transition: transform 0.1s ease;
+      }
+      .player-slider::-webkit-slider-thumb:hover {
+        transform: scale(1.25);
+      }
+      
+      .btn-controle-premium {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        color: #fff;
+        border-radius: 50%;
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        backdrop-filter: blur(10px);
+      }
+      .btn-controle-premium:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: scale(1.08);
+        border-color: rgba(255,255,255,0.2);
       }
     `,
-    page: { background: "#070c14", color: "#ffffff", minHeight: "100vh", fontFamily: "'Segoe UI', Roboto, sans-serif" },
-    nav: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "15px 40px", background: "rgba(7,12,20,0.96)", position: "sticky", top: 0, zIndex: 100, borderBottom: "1px solid rgba(255,255,255,0.06)" },
-    logo: { fontSize: 24, fontWeight: "900", cursor: "pointer" },
-    menuPill: { display: "flex", background: "rgba(255,255,255,0.06)", padding: "4px 16px", borderRadius: "30px", gap: 10 },
-    navLink: { color: "#8a8a8a", cursor: "pointer", fontSize: 14, padding: "8px 16px", borderRadius: "20px" },
-    navLinkActive: { color: "#ffffff", background: "rgba(255,255,255,0.15)" },
-    uploadBtn: { background: "#ff0000", border: "none", color: "#fff", padding: "8px 16px", borderRadius: "20px", cursor: "pointer", fontWeight: "bold" },
-    hero: { position: "relative", height: "55vh", display: "flex", alignItems: "flex-end", padding: "0 40px 40px 40px", backgroundSize: "cover", backgroundPosition: "center", transition: "background-image 0.8s ease-in-out" },
-    heroOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, background: "linear-gradient(to top, #070c14, transparent 70%), linear-gradient(to right, rgba(7,12,20,0.8), transparent)" },
-    heroContent: { position: "relative", zIndex: 2, maxWidth: 600 },
+    page: { background: "#060913", color: "#ffffff", minHeight: "100vh" },
+    nav: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "18px 40px", background: "rgba(6,9,19,0.94)", position: "sticky", top: 0, zIndex: 100, borderBottom: "1px solid rgba(255,255,255,0.04)", backdropFilter: "blur(12px)" },
+    logo: { fontSize: 26, fontWeight: "900", cursor: "pointer", letterSpacing: "1px" },
+    menuPill: { display: "flex", background: "rgba(255,255,255,0.04)", padding: "5px 14px", borderRadius: "30px", gap: 6, border: "1px solid rgba(255,255,255,0.03)" },
+    navLink: { color: "#9aa0a6", cursor: "pointer", fontSize: 14, fontWeight: "500", padding: "8px 18px", borderRadius: "20px", transition: "all 0.2s" },
+    navLinkActive: { color: "#ffffff", background: "rgba(255,255,255,0.12)", fontWeight: "600" },
+    uploadBtn: { background: "#ff0055", border: "none", color: "#fff", padding: "8px 18px", borderRadius: "20px", cursor: "pointer", fontWeight: "bold" },
+    hero: { position: "relative", height: "60vh", display: "flex", alignItems: "flex-end", padding: "0 40px 50px 40px", backgroundSize: "cover", backgroundPosition: "center", transition: "background-image 0.8s ease-in-out" },
+    heroOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, background: "linear-gradient(to top, #060913, transparent 75%), linear-gradient(to right, rgba(6,9,19,0.85), transparent 60%)" },
+    heroContent: { position: "relative", zIndex: 2, maxWidth: 650 },
     
-    modalOverlay: { position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.9)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2000, overflowY: "auto", padding: "20px" },
-    modalCard: { width: "100%", maxWidth: 800, background: "#111622", position: "relative", borderRadius: "14px", overflow: "hidden", boxShadow: "0 20px 60px rgba(0,0,0,0.7)", display: "flex", flexDirection: "row", flexWrap: "wrap" },
+    modalOverlay: { position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(3,5,10,0.85)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2000, overflowY: "auto", padding: "20px", backdropFilter: "blur(15px)" },
+    modalCard: { width: "100%", maxWidth: 840, background: "#0f1322", position: "relative", borderRadius: "20px", overflow: "hidden", boxShadow: "0 25px 50px rgba(0,0,0,0.6)", display: "flex", flexDirection: "row", flexWrap: "wrap", border: "1px solid rgba(255,255,255,0.05)" },
 
-    playerFullscreen: { position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "#000", zIndex: 9999, display: "flex", flexDirection: "column" },
-    videoOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, background: "linear-gradient(to top, rgba(0,0,0,0.85), transparent 30%, transparent 70%, rgba(0,0,0,0.75))", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 40, transition: "opacity 0.3s ease" },
+    playerFullscreen: { position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "#000", zIndex: 9999, display: "flex", flexDirection: "column", fontFamily: "inherit" },
+    videoOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, background: "linear-gradient(to top, rgba(3,5,10,0.7) 0%, transparent 20%, transparent 80%, rgba(3,5,10,0.6) 100%)", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "35px 40px", transition: "opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1)" },
   };
 
   return (
@@ -450,7 +509,7 @@ export default function CatalogoEPlayer() {
       
       {/* HEADER */}
       <div style={styles.nav}>
-        <div style={styles.logo} onClick={() => { setCategoria("inicio"); setMarcaFiltro(""); }}>VISION<span style={{ color: "#ff0000" }}>TV</span></div>
+        <div style={styles.logo} onClick={() => { setCategoria("inicio"); setMarcaFiltro(""); }}>VISION<span style={{ color: "#ff0055" }}>TV</span></div>
         <div style={styles.menuPill}>
           {["inicio", "filme", "serie", "canal"].map(cat => (
             <div key={cat} onClick={() => { setCategoria(cat); setMarcaFiltro(""); }} style={{ ...styles.navLink, ...(categoria === cat ? styles.navLinkActive : {}) }}>{cat.charAt(0).toUpperCase() + cat.slice(1)}</div>
@@ -458,7 +517,7 @@ export default function CatalogoEPlayer() {
         </div>
         <div style={{ display: "flex", gap: 15, alignItems: "center" }}>
           <button onClick={() => setSearchOpen(!searchOpen)} style={{ background: "none", border: "none", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center" }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           </button>
           <input type="file" ref={fileInputRef} style={{ display: "none" }} onChange={handleUploadFile} />
           {exibirUpload && <button onClick={() => fileInputRef.current.click()} style={styles.uploadBtn}>UPLOAD</button>}
@@ -468,23 +527,23 @@ export default function CatalogoEPlayer() {
       {/* STATUS DO UPLOAD */}
       {uploadStatus && (
         <div style={{ 
-          padding: "12px 40px", 
-          background: uploadStatus === "erro" ? "#2a080c" : uploadStatus === "sucesso" ? "#092412" : "#111", 
-          color: uploadStatus === "erro" ? "#ff6b6b" : uploadStatus === "sucesso" ? "#61e08d" : "#fff", 
+          padding: "14px 40px", 
+          background: uploadStatus === "erro" ? "#310c11" : uploadStatus === "sucesso" ? "#0b2e17" : "#131722", 
+          color: uploadStatus === "erro" ? "#ff7878" : uploadStatus === "sucesso" ? "#6fe89d" : "#fff", 
           fontSize: 14,
-          fontWeight: "bold",
-          borderBottom: `2px solid ${uploadStatus === "erro" ? "#ff0000" : uploadStatus === "sucesso" ? "#00ff00" : "#555"}`
+          fontWeight: "600",
+          borderBottom: `2px solid ${uploadStatus === "erro" ? "#ff0055" : uploadStatus === "sucesso" ? "#00ff66" : "#444"}`
         }}>
-          {uploadStatus === "enviando" && `Enviando arquivo... [${porcentagemUpload}%]`}
+          {uploadStatus === "enviando" && `Enviando arquivo de mídia... [${porcentagemUpload}%]`}
           {uploadStatus === "sucesso" && "✅ Upload concluído com sucesso!"}
-          {uploadStatus === "erro" && "❌ Falha no Upload! Verifique se o servidor backend está ligado."}
+          {uploadStatus === "erro" && "❌ Falha no Upload! Verifique a conexão com o backend."}
         </div>
       )}
 
       {/* INPUT DE PESQUISA */}
       {searchOpen && (
-        <div style={{ padding: "10px 40px", display: "flex", justifyContent: "flex-end" }}>
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Pesquisar..." style={{ background: "#161616", border: "1px solid #333", color: "#fff", padding: "8px 16px", width: "100%", maxWidth: "250px", borderRadius: "20px", outline: "none", fontSize: 14 }} />
+        <div style={{ padding: "12px 40px", display: "flex", justifyContent: "flex-end", background: "rgba(255,255,255,0.01)" }}>
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Títulos, diretores, gêneros..." style={{ background: "#111524", border: "1px solid rgba(255,255,255,0.08)", color: "#fff", padding: "10px 20px", width: "100%", maxWidth: "280px", borderRadius: "20px", outline: "none", fontSize: 14, boxShadow: "inset 0 2px 4px rgba(0,0,0,0.5)" }} />
         </div>
       )}
 
@@ -493,18 +552,18 @@ export default function CatalogoEPlayer() {
         <div style={{ ...styles.hero, backgroundImage: `url(${currentBanner.banner})` }}>
           <div style={styles.heroOverlay}></div>
           <div style={styles.heroContent}>
-            <h1 style={{ fontSize: 42, margin: "0 0 10px 0", fontWeight: 800 }}>{currentBanner.title}</h1>
+            <h1 style={{ fontSize: 46, margin: "0 0 12px 0", fontWeight: 800, letterSpacing: "-1px", lineHeight: "1.1" }}>{currentBanner.title}</h1>
             {currentBanner.description && (
-              <p style={{ color: "#aaa", fontSize: 15, lineHeight: "1.5", marginBottom: 25 }}>{currentBanner.description}</p>
+              <p style={{ color: "#b3b9c1", fontSize: 15, lineHeight: "1.6", marginBottom: 28, textShadow: "1px 1px 2px rgba(0,0,0,0.6)" }}>{currentBanner.description}</p>
             )}
-            <button style={{ background: "#fff", color: "#000", border: "none", padding: "12px 30px", borderRadius: "6px", fontWeight: "bold", cursor: "pointer", fontSize: 15, marginTop: currentBanner.description ? 0 : 15 }} onClick={() => handleWatch(currentBanner)}>Assistir</button>
+            <button style={{ background: "#fff", color: "#000", border: "none", padding: "14px 36px", borderRadius: "8px", fontWeight: "700", cursor: "pointer", fontSize: 15, transition: "transform 0.2s", boxShadow: "0 4px 15px rgba(255,255,255,0.2)" }} onClick={() => handleWatch(currentBanner)}>Assistir</button>
           </div>
         </div>
       )}
 
       {/* SEÇÃO DAS MARCAS */}
       {categoria === "inicio" && !search && (
-        <div style={{ padding: "30px 40px 10px 40px", display: "flex", gap: 15, overflowX: "auto", scrollbarWidth: "none" }}>
+        <div style={{ padding: "35px 40px 10px 40px", display: "flex", gap: 16, overflowX: "auto", scrollbarWidth: "none" }}>
           {marcas.map((m) => (
             <div 
               key={m.id} 
@@ -518,71 +577,63 @@ export default function CatalogoEPlayer() {
       )}
 
       {marcaFiltro && (
-        <div style={{ padding: "0 40px", marginTop: 20 }}>
-          <span style={{ color: "#aaa", cursor: "pointer", fontSize: 14 }} onClick={() => setMarcaFiltro("")}>← Ver todo o catálogo</span>
+        <div style={{ padding: "0 40px", marginTop: 25 }}>
+          <span style={{ color: "#ff0055", cursor: "pointer", fontSize: 14, fontWeight: "600" }} onClick={() => setMarcaFiltro("")}>← Voltar para o início</span>
         </div>
       )}
 
-      {/* FILEIRAS DE CONTEÚDO */}
+      {/* FILEIRAS DE CONTEÚDO CORRIGIDAS */}
       {categoria === "inicio" && !marcaFiltro && chunksContinuar.map((grupo, i) => (
         <FileiraDeConteudo key={`cont-row-${i}`} titulo="Continuar Assistindo" grupo={grupo} prefix="cont" idx={i} onSelect={setSelectedContent} scrollRef={handleScrollRef} />
       ))}
       {(categoria === "inicio" || categoria === "filme") && chunksFilmes.map((grupo, i) => (
-        <FileiraDeConteudo key={`filme-row-${i}`} titulo={marcaFiltro ? `Filmes de: ${marcaFiltro.toUpperCase()}` : "Filmes Populares"} grupo={grupo} prefix="filme" idx={i} onSelect={setSelectedContent} scrollRef={handleScrollRef} />
+        <FileiraDeConteudo key={`filme-row-${i}`} titulo={marcaFiltro ? `Filmes de: ${marcaFiltro.toUpperCase()}` : "Filmes em Destaque"} grupo={grupo} prefix="filme" idx={i} onSelect={setSelectedContent} scrollRef={handleScrollRef} />
       ))}
       {(categoria === "inicio" || categoria === "serie") && chunksSeries.map((grupo, i) => (
-        <FileiraDeConteudo key={`serie-row-${i}`} titulo={marcaFiltro ? `Séries de: ${marcaFiltro.toUpperCase()}` : "Séries do Momento"} grupo={grupo} prefix="serie" idx={i} onSelect={setSelectedContent} scrollRef={handleScrollRef} />
+        <FileiraDeConteudo key={`serie-row-${i}`} titulo={marcaFiltro ? `Séries de: ${marcaFiltro.toUpperCase()}` : "Séries Recomendadas"} grupo={grupo} prefix="serie" idx={i} onSelect={setSelectedContent} scrollRef={handleScrollRef} />
       ))}
       {(categoria === "inicio" || categoria === "canal") && !marcaFiltro && chunksCanais.map((grupo, i) => (
-        <FileiraDeConteudo key={`canal-row-${i}`} titulo="Canais Ao Vivo" grupo={grupo} prefix="canal" idx={i} onSelect={setSelectedContent} scrollRef={handleScrollRef} />
+        <FileiraDeConteudo key={`canal-row-${i}`} titulo="Canais Digitais Ao Vivo" grupo={grupo} prefix="canal" idx={i} onSelect={setSelectedContent} scrollRef={handleScrollRef} />
       ))}
 
-      {/* MODAL COM THUMBNAIL GRANDE (PÔSTER EM PÉ) */}
+      {/* MODAL DO CONTEÚDO */}
       {selectedContent && (
         <div style={styles.modalOverlay} onClick={() => { setSelectedContent(null); setVerEpisodios(false); }}>
           <div style={styles.modalCard} onClick={e => e.stopPropagation()}>
+            <button onClick={() => { setSelectedContent(null); setVerEpisodios(false); }} style={{ position: "absolute", top: 15, right: 15, background: "rgba(0,0,0,0.6)", border: "1px solid rgba(255,255,255,0.1)", color: "#fff", fontSize: 14, width: 36, height: 36, borderRadius: "50%", cursor: "pointer", zIndex: 100, backdropFilter: "blur(5px)" }}>✕</button>
             
-            {/* BOTÃO FECHAR */}
-            <button onClick={() => { setSelectedContent(null); setVerEpisodios(false); }} style={{ position: "absolute", top: 15, right: 15, background: "rgba(0,0,0,0.7)", border: "none", color: "#fff", fontSize: 16, width: 36, height: 36, borderRadius: "50%", cursor: "pointer", zIndex: 100 }}>✕</button>
-            
-            {/* ESQUERDA: THUMBNAIL GRANDE EM PÉ */}
-            <div style={{ flex: "1 1 280px", maxWidth: "320px", height: "460px", background: "#000" }}>
-              <img 
-                src={selectedContent.thumbnail || "https://via.placeholder.com/400x600?text=Sem+Capa"} 
-                style={{ width: "100%", height: "100%", objectFit: "cover" }} 
-                alt="" 
-              />
+            <div style={{ flex: "1 1 290px", maxWidth: "330px", height: "480px", background: "#000" }}>
+              <img src={selectedContent.thumbnail || "https://via.placeholder.com/400x600?text=Sem+Capa"} style={{ width: "100%", height: "100%", objectFit: "cover" }} alt="" />
             </div>
 
-            {/* DIREITA: DETALHES E CONTEÚDO */}
-            <div style={{ flex: "1 1 360px", padding: "30px", display: "flex", flexDirection: "column", justifyContent: "flex-start", minHeight: "460px", boxSizing: "border-box" }}>
-              <h2 style={{ fontSize: 32, margin: "0 0 15px 0", fontWeight: 800, color: "#fff" }}>{selectedContent.title}</h2>
+            <div style={{ flex: "1 1 380px", padding: "35px", display: "flex", flexDirection: "column", justifyContent: "flex-start", minHeight: "480px", boxSizing: "border-box" }}>
+              <h2 style={{ fontSize: 34, margin: "0 0 15px 0", fontWeight: 800, color: "#fff", letterSpacing: "-1px" }}>{selectedContent.title}</h2>
               
               {selectedContent.description && (
-                <p style={{ color: "#aaa", fontSize: 14, lineHeight: "1.6", marginTop: 0, marginBottom: 25 }}>{selectedContent.description}</p>
+                <p style={{ color: "#9ca5b4", fontSize: 14, lineHeight: "1.6", marginTop: 0, marginBottom: 28 }}>{selectedContent.description}</p>
               )}
               
-              <div style={{ display: "flex", gap: 12, marginBottom: 20, width: "100%" }}>
-                <button onClick={() => handleWatch(selectedContent)} style={{ background: "#ff0000", color: "#fff", border: "none", padding: "14px 24px", borderRadius: 6, fontWeight: "bold", cursor: "pointer", fontSize: 14, flex: 1, display: "flex", justifyContent: "center", alignItems: "center", boxShadow: "0 4px 10px rgba(255,0,0,0.3)" }}>
+              <div style={{ display: "flex", gap: 14, marginBottom: 20, width: "100%" }}>
+                <button onClick={() => handleWatch(selectedContent)} style={{ background: "#ff0055", color: "#fff", border: "none", padding: "15px 26px", borderRadius: 8, fontWeight: "700", cursor: "pointer", fontSize: 14, flex: 1, display: "flex", justifyContent: "center", alignItems: "center", boxShadow: "0 6px 20px rgba(255,0,85,0.35)", transition: "transform 0.2s" }}>
                   ▶ ASSISTIR AGORA
                 </button>
                 
                 {selectedContent.type === "serie" && (
-                  <button onClick={handleBotaoEpisodios} style={{ background: verEpisodios ? "#fff" : "rgba(255,255,255,0.1)", color: verEpisodios ? "#000" : "#fff", border: "1px solid rgba(255,255,255,0.2)", padding: "14px 24px", borderRadius: 6, fontWeight: "bold", cursor: "pointer", fontSize: 14, flex: 1, display: "flex", justifyContent: "center", alignItems: "center" }}>
-                    {verEpisodios ? "✕ FECHAR EPISÓDIOS" : "🗂 VER EPISÓDIOS"}
+                  <button onClick={handleBotaoEpisodios} style={{ background: verEpisodios ? "#fff" : "rgba(255,255,255,0.06)", color: verEpisodios ? "#000" : "#fff", border: "1px solid rgba(255,255,255,0.1)", padding: "15px 26px", borderRadius: 8, fontWeight: "700", cursor: "pointer", fontSize: 14, flex: 1, display: "flex", justifyContent: "center", alignItems: "center" }}>
+                    {verEpisodios ? "✕ FECHAR LISTA" : "🗂 EPISÓDIOS"}
                   </button>
                 )}
               </div>
 
-              {/* AREA EXPANSÍVEL DE EPISÓDIOS DENTRO DO PAINEL DA DIREITA */}
+              {/* LISTA EXPANSÍVEL DE EPISÓDIOS */}
               {selectedContent.type === "serie" && verEpisodios && (
-                <div style={{ marginTop: 10, borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: 15, width: "100%", maxHeight: "240px", overflowY: "auto" }}>
+                <div style={{ marginTop: 10, borderTop: "1px solid rgba(255,255,255,0.08)", paddingTop: 18, width: "100%", maxHeight: "230px", overflowY: "auto" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 15 }}>
-                    <h3 style={{ margin: 0, fontSize: 16, fontWeight: "bold" }}>Episódios</h3>
+                    <h3 style={{ margin: 0, fontSize: 16, fontWeight: "700", color: "#b3b9c1" }}>Episódios</h3>
                     <select 
                       value={temporadaSelecionada} 
                       onChange={(e) => setTemporadaSelecionada(Number(e.target.value))}
-                      style={{ background: "#1a2233", color: "#fff", border: "1px solid rgba(255,255,255,0.2)", padding: "4px 8px", borderRadius: 4, outline: "none", cursor: "pointer", fontSize: 12 }}
+                      style={{ background: "#161b2e", color: "#fff", border: "1px solid rgba(255,255,255,0.15)", padding: "5px 12px", borderRadius: 6, outline: "none", cursor: "pointer", fontSize: 13, fontWeight: "600" }}
                     >
                       <option value={1}>Temporada 1</option>
                       <option value={2}>Temporada 2</option>
@@ -591,9 +642,9 @@ export default function CatalogoEPlayer() {
                     </select>
                   </div>
 
-                  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     {episodiosReais.length === 0 ? (
-                      <div style={{ color: "#777", fontSize: 13, textAlign: "center", padding: "10px 0" }}>Nenhum episódio cadastrado.</div>
+                      <div style={{ color: "#5d6470", fontSize: 13, textAlign: "center", padding: "15px 0" }}>Nenhum episódio cadastrado.</div>
                     ) : (
                       episodiosReais
                         .filter(ep => ep.temporada === temporadaSelecionada)
@@ -601,14 +652,20 @@ export default function CatalogoEPlayer() {
                           <div 
                             key={`ep-item-${ep.id}`} 
                             className="item-episodio" 
-                            onClick={() => dispararPlayer(`ep-${ep.id}`, `${selectedContent.title} - T${ep.temporada}:E${ep.numero} (${ep.title})`, ep.video_url || ep.url || ep.video)}
-                            style={{ display: "flex", gap: 10, padding: 6, borderRadius: 6, cursor: "pointer", transition: "background 0.2s", alignItems: "center" }}
+                            onClick={() => {
+                              const epUrl = ep.video_url || ep.url || ep.video;
+                              const epTitulo = `${selectedContent.title} - T${ep.temporada}:E${ep.numero} (${ep.title})`;
+                              const progressoEp = parseFloat(localStorage.getItem(`progress-ep-${ep.id}`) || "0");
+                              dispararPlayer(`ep-${ep.id}`, epTitulo, epUrl, progressoEp);
+                            }}
+                            style={{ display: "flex", gap: 12, padding: "8px 10px", borderRadius: 8, cursor: "pointer", transition: "all 0.2s", alignItems: "center", background: "rgba(255,255,255,0.02)" }}
                           >
-                            <div style={{ fontSize: 14, fontWeight: "bold", color: "#555", width: 20, textAlign: "center" }}>{ep.numero}</div>
+                            <div style={{ fontSize: 13, fontWeight: "700", color: "#ff0055", width: 22, textAlign: "center" }}>{ep.numero}</div>
                             <div style={{ flex: 1 }}>
-                              <div style={{ fontWeight: "bold", fontSize: 13, color: "#fff" }}>{ep.title}</div>
-                              {ep.description && <div style={{ fontSize: 11, color: "#999", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ep.description}</div>}
+                              <div style={{ fontWeight: "600", fontSize: 13, color: "#fff" }}>{ep.title}</div>
+                              {ep.description && <div style={{ fontSize: 11, color: "#798291", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: 2 }}>{ep.description}</div>}
                             </div>
+                            <div style={{ fontSize: 12, color: "rgba(255,255,255,0.3)" }}>▶</div>
                           </div>
                         ))
                     )}
@@ -621,66 +678,157 @@ export default function CatalogoEPlayer() {
         </div>
       )}
 
-      {/* PLAYER DE VÍDEO (ADICIONADO TAMBÉM O ONCLICK E ONTUCHSTART PARA RESETAR SE CLICAR NA TELA) */}
+      {/* PLAYER DE VÍDEO CINEMATOGRÁFICO */}
       {playerOpen && (
         <div 
           ref={playerContainerRef} 
-          style={{ ...styles.playerFullscreen, cursor: showControls ? "default" : "none" }}
+          style={{ 
+            ...styles.playerFullscreen, 
+            cursor: showControls ? "default" : "none",
+            userSelect: "none",
+            touchAction: "none"
+          }}
           onMouseMove={resetControlsTimeout}
           onClick={resetControlsTimeout}
-          onTouchStart={resetControlsTimeout}
         >
-          <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 1 }} onClick={togglePlay} />
+          <div 
+            style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 1 }} 
+            onClick={(e) => {
+              if (e.nativeEvent.detail > 0) {
+                togglePlay();
+              }
+            }}
+            onTouchStart={(e) => {
+              resetControlsTimeout();
+              touchStartX.current = e.touches[0].clientX;
+              touchStartY.current = e.touches[0].clientY;
+            }}
+            onTouchMove={(e) => {
+              resetControlsTimeout();
+              if (e.cancelable) e.preventDefault();
+            }}
+            onTouchEnd={(e) => {
+              resetControlsTimeout();
+              const touchEndX = e.changedTouches[0].clientX;
+              const touchEndY = e.changedTouches[0].clientY;
+              
+              const diffX = touchEndX - touchStartX.current;
+              const diffY = Math.abs(touchEndY - touchStartY.current);
+
+              if (Math.abs(diffX) > 50 && diffY < 40) {
+                if (diffX > 0) skipTime(10);
+                else skipTime(-10);
+              } else {
+                togglePlay();
+              }
+            }}
+          />
           
           <video 
             ref={videoRef} 
             src={currentVideoUrl} 
             style={{ width: "100%", height: "100%", objectFit: "contain", background: "#000", position: "relative", zIndex: 0 }} 
             autoPlay 
-            preload="metadata"
+            preload="auto"
             playsInline
+            controlsList="nodownload"
             onTimeUpdate={handleTimeUpdate} 
             onLoadedMetadata={handleLoadedMetadata} 
+            onClick={(e) => { e.stopPropagation(); togglePlay(); }}
           />
           
+          {/* INTERFACE DE CONTROLES */}
           <div style={{ ...styles.videoOverlay, opacity: showControls ? 1 : 0, pointerEvents: showControls ? "auto" : "none", zIndex: 2 }} onClick={e => { if (e.target === e.currentTarget) togglePlay(); }}>
+            
+            {/* Barra Topo */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <button onClick={() => { setPlayerOpen(false); carregarHistoricoAssistidos(); if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current); }} style={{ background: "none", border: "none", color: "#fff", fontSize: 16, cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}>← Voltar</button>
-              <h3 style={{ margin: 0, fontWeight: 400, color: "#ccc", fontSize: 16 }}>{activeMediaTitle}</h3>
+              <button 
+                onClick={() => { setPlayerOpen(false); carregarHistoricoAssistidos(); if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current); }} 
+                style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.04)", color: "#fff", padding: "10px 22px", borderRadius: "30px", fontSize: 14, fontWeight: "600", cursor: "pointer", display: "flex", alignItems: "center", gap: 8, backdropFilter: "blur(12px)", transition: "all 0.2s" }}
+              >
+                ✕ Fechar
+              </button>
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+                <h3 style={{ margin: 0, fontWeight: "600", color: "#fff", fontSize: 17, letterSpacing: "-0.3px", textShadow: "0 2px 8px rgba(0,0,0,0.8)" }}>{activeMediaTitle}</h3>
+                <span style={{ fontSize: 11, color: "#ff0055", fontWeight: "800", letterSpacing: "1px", background: "rgba(255, 0, 85, 0.12)", padding: "3px 10px", borderRadius: "5px", border: "1px solid rgba(255, 0, 85, 0.25)" }}>{quality}</span>
+              </div>
+              <div style={{ width: 90 }}></div>
             </div>
 
-            <div>
-              <div style={{ display: "flex", alignItems: "center", gap: 15, marginBottom: 15 }}>
-                <span style={{ fontSize: 13 }}>{formatTime(currentTime)}</span>
+            {/* Painel Inferior de Cinema */}
+            <div style={{ background: "rgba(6, 9, 19, 0.65)", border: "1px solid rgba(255,255,255,0.04)", padding: "25px 30px", borderRadius: "24px", backdropFilter: "blur(25px)", boxShadow: "0 30px 60px rgba(0,0,0,0.9)", display: "flex", flexDirection: "column", gap: 20 }}>
+              
+              {/* Linha do Tempo */}
+              <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+                <span style={{ fontSize: 13, color: "#c1c6d0", fontWeight: "600", minWidth: 40 }}>{formatTime(currentTime)}</span>
                 <input 
                   type="range" 
                   min="0" 
+                  className="player-slider"
                   max={duration || 0} 
                   value={currentTime} 
                   onChange={(e) => { if (videoRef.current) videoRef.current.currentTime = Number(e.target.value); resetControlsTimeout(); }}
-                  style={{ flex: 1, accentColor: "#ff0000", cursor: "pointer" }}
+                  style={{ flex: 1, cursor: "pointer" }}
                 />
-                <span style={{ fontSize: 13 }}>{formatTime(duration)}</span>
+                <span style={{ fontSize: 13, color: "#c1c6d0", fontWeight: "600", minWidth: 40, textAlign: "right" }}>{formatTime(duration)}</span>
               </div>
 
+              {/* Botões de Ação */}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <div style={{ display: "flex", gap: 24, alignItems: "center" }}>
-                  <button onClick={() => skipTime(-10)} style={{ background: "none", border: "none", color: "#fff", cursor: "pointer", fontSize: 18 }}>↩ 10s</button>
-                  <button onClick={togglePlay} style={{ background: "none", border: "none", color: "#fff", cursor: "pointer", fontSize: 24 }}>{isPlaying ? "⏸" : "▶"}</button>
-                  <button onClick={() => skipTime(10)} style={{ background: "none", border: "none", color: "#fff", cursor: "pointer", fontSize: 18 }}>10s ↪</button>
-                </div>
                 
-                <div style={{ display: "flex", gap: 20, alignItems: "center", position: "relative" }}>
-                  <button onClick={() => setQualityMenuOpen(!qualityMenuOpen)} style={{ background: "none", border: "none", color: "#fff", cursor: "pointer", fontSize: 14, fontWeight: "bold" }}>⚙️ {quality}</button>
+                {/* Lado Esquerdo: Resoluções */}
+                <div style={{ display: "flex", gap: 15, position: "relative" }}>
+                  <button 
+                    onClick={(e) => { e.stopPropagation(); setQualityMenuOpen(!qualityMenuOpen); }} 
+                    style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.05)", color: "#fff", padding: "10px 18px", borderRadius: "10px", cursor: "pointer", fontSize: 13, fontWeight: "700", display: "flex", alignItems: "center", gap: 6 }}
+                  >
+                    🎬 Resolução
+                  </button>
                   {qualityMenuOpen && (
-                    <div style={{ position: "absolute", bottom: "100%", right: 0, background: "#111622", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "6px 0", display: "flex", flexDirection: "column", minWidth: 100, marginBottom: 10 }}>
-                      {["1080p", "720p", "Auto"].map((q) => (
-                        <button key={q} onClick={() => { setQuality(q); setQualityMenuOpen(false); resetControlsTimeout(); }} style={{ background: "none", border: "none", color: quality === q ? "#ff0000" : "#fff", padding: "8px 16px", cursor: "pointer", textAlign: "left", fontSize: 13, fontWeight: quality === q ? "bold" : "normal" }}>{q}</button>
+                    <div style={{ position: "absolute", bottom: "125%", left: 0, background: "#0a0e1a", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 12, padding: "6px", display: "flex", flexDirection: "column", minWidth: 170, boxShadow: "0 10px 30px rgba(0,0,0,0.5)", zIndex: 10 }}>
+                      {[
+                        { label: "1080p Cinema Premium", q: "1080p" },
+                        { label: "720p HD Balanceado", q: "720p" }
+                      ].map((item) => (
+                        <button 
+                          key={item.q} 
+                          onClick={(e) => { e.stopPropagation(); setQuality(item.label); setQualityMenuOpen(false); resetControlsTimeout(); }} 
+                          style={{ background: "none", border: "none", color: quality === item.label ? "#ff0055" : "#fff", padding: "10px 14px", cursor: "pointer", textAlign: "left", fontSize: 13, fontWeight: quality === item.label ? "700" : "500", borderRadius: 8, transition: "background 0.2s" }}
+                          className="item-episodio"
+                        >
+                          {item.label} {quality === item.label ? "✓" : ""}
+                        </button>
                       ))}
                     </div>
                   )}
-                  <button onClick={toggleFullscreen} style={{ background: "none", border: "none", color: "#fff", cursor: "pointer", fontSize: 18 }}>⛶</button>
                 </div>
+
+                {/* Centro: Controles Principais */}
+                <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
+                  <button onClick={(e) => { e.stopPropagation(); skipTime(-10); }} className="btn-controle-premium" title="Voltar 10s">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                  </button>
+                  
+                  <button onClick={(e) => { e.stopPropagation(); togglePlay(); }} className="btn-controle-premium" style={{ width: 60, height: 60, background: "#fff", color: "#000" }} title={isPlaying ? "Pausar" : "Reproduzir"}>
+                    {isPlaying ? (
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+                    ) : (
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style={{ transform: "translateX(2px)" }}><path d="M8 5v14l11-7z"></path></svg>
+                    )}
+                  </button>
+                  
+                  <button onClick={(e) => { e.stopPropagation(); skipTime(10); }} className="btn-controle-premium" title="Avançar 10s">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
+                  </button>
+                </div>
+
+                {/* Lado Direito: Fullscreen */}
+                <div style={{ display: "flex", alignItems: "center" }}>
+                  <button onClick={(e) => { e.stopPropagation(); toggleFullscreen(); }} className="btn-controle-premium" style={{ width: 42, height: 42 }} title="Tela Cheia">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+                  </button>
+                </div>
+
               </div>
             </div>
 
